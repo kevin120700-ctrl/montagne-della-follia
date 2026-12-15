@@ -30,6 +30,7 @@ fun GameScreen(viewModel: GameViewModel, state: GameState) {
     val viewingPlayerId by viewModel.viewingPlayerId.collectAsState()
     val playMode by viewModel.playMode.collectAsState()
     val uiError by viewModel.uiError.collectAsState()
+    var showRules by remember { mutableStateOf(false) }
 
     val currentPlayer = state.players.find { it.id == viewingPlayerId } ?: state.players.firstOrNull()
     val isLeader = currentPlayer?.id == state.currentLeader?.id
@@ -53,6 +54,7 @@ fun GameScreen(viewModel: GameViewModel, state: GameState) {
             viewingPlayerId = currentPlayer?.id,
             isSingleDevice = playMode == PlayMode.SINGLE_DEVICE,
             onSwitchPlayer = { viewModel.switchViewingPlayer(it) },
+            onOpenRules = { showRules = true },
             onExit = { viewModel.exitToMenu() }
         )
 
@@ -166,6 +168,10 @@ fun GameScreen(viewModel: GameViewModel, state: GameState) {
                 }
             }
         }
+    }
+
+    if (showRules) {
+        RulesDialog(onDismiss = { showRules = false })
     }
 }
 

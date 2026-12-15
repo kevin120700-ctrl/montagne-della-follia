@@ -27,6 +27,8 @@ private enum class LobbyTab { MENU, SINGLE_DEVICE, HOST_WIFI, JOIN_WIFI }
 @Composable
 fun LobbyScreen(viewModel: GameViewModel) {
     var tab by remember { mutableStateOf(LobbyTab.MENU) }
+    var showRules by remember { mutableStateOf(false) }
+    var showUpdates by remember { mutableStateOf(false) }
     var playerName by remember { mutableStateOf("Dyer") }
     var playerCount by remember { mutableIntStateOf(3) }
     val singleNames = remember { mutableStateListOf("Dyer", "Lake", "Douglas", "Pabodie", "Danforth") }
@@ -129,6 +131,28 @@ fun LobbyScreen(viewModel: GameViewModel) {
                         accent = PistolGreen,
                         onClick = { tab = LobbyTab.SINGLE_DEVICE }
                     )
+                    Spacer(Modifier.height(18.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { showRules = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Regolamento")
+                        }
+                        OutlinedButton(
+                            onClick = { showUpdates = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Aggiorna (v${com.antigravity.montagnedellafollia.BuildConfig.VERSION_NAME})")
+                        }
+                    }
                 }
 
                 LobbyTab.SINGLE_DEVICE -> {
@@ -299,6 +323,13 @@ fun LobbyScreen(viewModel: GameViewModel) {
                 }
             }
         }
+    }
+
+    if (showRules) {
+        RulesDialog(onDismiss = { showRules = false })
+    }
+    if (showUpdates) {
+        UpdateDialog(onDismiss = { showUpdates = false })
     }
 }
 

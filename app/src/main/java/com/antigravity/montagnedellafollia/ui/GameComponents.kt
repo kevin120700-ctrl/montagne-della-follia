@@ -58,6 +58,7 @@ fun TopExpeditionHud(
     viewingPlayerId: String?,
     isSingleDevice: Boolean,
     onSwitchPlayer: (String) -> Unit,
+    onOpenRules: () -> Unit,
     onExit: () -> Unit
 ) {
     Column(
@@ -86,8 +87,13 @@ fun TopExpeditionHud(
                     fontSize = 14.sp
                 )
             }
-            IconButton(onClick = onExit, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Default.ExitToApp, contentDescription = "Esci", tint = TextMuted)
+            Row {
+                IconButton(onClick = onOpenRules, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Default.MenuBook, contentDescription = "Regolamento", tint = BrassGold)
+                }
+                IconButton(onClick = onExit, modifier = Modifier.size(32.dp)) {
+                    Icon(Icons.Default.ExitToApp, contentDescription = "Esci", tint = TextMuted)
+                }
             }
         }
 
