@@ -17,9 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,53 +41,127 @@ fun MountainBoardView(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(250.dp)
+            .height(270.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xFF0A131E),
-                        Color(0xFF152538),
-                        Color(0xFF1E3246)
+                        Color(0xFF060B12),
+                        Color(0xFF102235),
+                        Color(0xFF1A3147),
+                        Color(0xFF233B52)
                     )
                 )
             )
-            .border(1.dp, GlacialCyan.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+            .border(1.5.dp, BrassGold.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
     ) {
-        val widthPx = constraints.maxWidth.toFloat()
-        val heightPx = constraints.maxHeight.toFloat()
         val maxWidthDp = maxWidth
         val maxHeightDp = maxHeight
 
-        // Mountain silhouette + connection lines
+        // Rich Antarctic Mountain & Cyclopean City artwork
         Canvas(modifier = Modifier.fillMaxSize()) {
-            // Mountain peak silhouette in background
-            val peakPath = Path().apply {
-                moveTo(0f, size.height)
-                lineTo(size.width * 0.22f, size.height * 0.45f)
-                lineTo(size.width * 0.50f, size.height * 0.16f)
-                lineTo(size.width * 0.78f, size.height * 0.48f)
-                lineTo(size.width, size.height)
+            val w = size.width
+            val h = size.height
+
+            // Aurora Borealis glow behind summit
+            drawOval(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        ArcanePurple.copy(alpha = 0.35f),
+                        GlacialCyan.copy(alpha = 0.14f),
+                        Color.Transparent
+                    ),
+                    center = Offset(w * 0.50f, h * 0.22f),
+                    radius = w * 0.45f
+                ),
+                topLeft = Offset(w * 0.05f, 0f),
+                size = Size(w * 0.90f, h * 0.50f)
+            )
+
+            // Back mountain range
+            val backPeaks = Path().apply {
+                moveTo(0f, h)
+                lineTo(0f, h * 0.68f)
+                lineTo(w * 0.14f, h * 0.44f)
+                lineTo(w * 0.28f, h * 0.58f)
+                lineTo(w * 0.50f, h * 0.18f)
+                lineTo(w * 0.72f, h * 0.54f)
+                lineTo(w * 0.86f, h * 0.42f)
+                lineTo(w, h * 0.66f)
+                lineTo(w, h)
                 close()
             }
             drawPath(
-                path = peakPath,
-                color = Color(0xFF22374D).copy(alpha = 0.55f)
+                path = backPeaks,
+                brush = Brush.verticalGradient(
+                    listOf(Color(0xFF2B4661), Color(0xFF172738)),
+                    startY = h * 0.18f,
+                    endY = h
+                )
             )
 
-            // Draw edges between adjacent nodes
+            // Snow cap ridges on main peak
+            val snowCap = Path().apply {
+                moveTo(w * 0.50f, h * 0.18f)
+                lineTo(w * 0.38f, h * 0.39f)
+                lineTo(w * 0.45f, h * 0.36f)
+                lineTo(w * 0.50f, h * 0.42f)
+                lineTo(w * 0.56f, h * 0.35f)
+                lineTo(w * 0.62f, h * 0.39f)
+                close()
+            }
+            drawPath(snowCap, color = Color(0xFFD8E9F7).copy(alpha = 0.35f))
+
+            // Cyclopean City ruins silhouettes around y=0.35
+            val ruinXs = listOf(0.24f, 0.34f, 0.64f, 0.74f)
+            ruinXs.forEachIndexed { idx, rx ->
+                val rw = w * 0.032f
+                val rh = h * (0.06f + (idx % 2) * 0.03f)
+                drawRect(
+                    color = Color(0xFF0E1824).copy(alpha = 0.85f),
+                    topLeft = Offset(w * rx, h * 0.38f - rh),
+                    size = Size(rw, rh)
+                )
+            }
+
+            // Coast ice shelf band at bottom
+            drawRect(
+                brush = Brush.verticalGradient(
+                    listOf(Color.Transparent, Color(0xFF81D4FA).copy(alpha = 0.18f))
+                ),
+                topLeft = Offset(0f, h * 0.76f),
+                size = Size(w, h * 0.24f)
+            )
+
+            // Subtle falling snow particles
+            val snowCoords = listOf(
+                0.08f to 0.15f, 0.19f to 0.28f, 0.32f to 0.12f, 0.44f to 0.25f,
+                0.61f to 0.14f, 0.77f to 0.24f, 0.89f to 0.18f, 0.15f to 0.62f,
+                0.42f to 0.55f, 0.68f to 0.60f, 0.85f to 0.72f, 0.25f to 0.82f
+            )
+            snowCoords.forEach { (sx, sy) ->
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.35f),
+                    radius = 2.2f,
+                    center = Offset(w * sx, h * sy)
+                )
+            }
+
+            // Draw route edges between adjacent nodes
             val byId = nodes.associateBy { it.id }
             nodes.forEach { node ->
-                val start = Offset(node.colNormalized * size.width, node.rowNormalized * size.height)
+                val start = Offset(node.colNormalized * w, node.rowNormalized * h)
                 node.adjacentIds.forEach { targetId ->
                     val target = byId[targetId]
                     if (target != null && node.id < target.id) {
-                        val end = Offset(target.colNormalized * size.width, target.rowNormalized * size.height)
+                        val end = Offset(target.colNormalized * w, target.rowNormalized * h)
+                        val highlighted = (node.id == airplaneNodeId && target.id in availableMoveIds) ||
+                            (target.id == airplaneNodeId && node.id in availableMoveIds)
                         drawLine(
-                            color = GlacialCyan.copy(alpha = 0.28f),
+                            color = if (highlighted) GlacialCyan.copy(alpha = 0.85f) else Parchment.copy(alpha = 0.24f),
                             start = start,
                             end = end,
-                            strokeWidth = 2.5f
+                            strokeWidth = if (highlighted) 4.5f else 2.2f
                         )
                     }
                 }
@@ -99,11 +175,11 @@ fun MountainBoardView(
                 .padding(start = 6.dp, top = 8.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("FUGA", color = CrimsonBlood, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-            Text("LIMITE", color = ArcanePurple, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-            Text("CITTÀ", color = BrassGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-            Text("MONTAGNA", color = GlacialCyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-            Text("COSTA", color = TextMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text("FUGA", color = CrimsonBlood, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+            Text("LIMITE", color = ArcanePurple, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+            Text("CITTÀ", color = BrassGold, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+            Text("MONTAGNA", color = GlacialCyan, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+            Text("COSTA", color = Color(0xFF81D4FA), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
         }
 
         // Render clickable nodes
@@ -121,7 +197,7 @@ fun MountainBoardView(
                 ZoneType.ESCAPE -> CrimsonBlood
             }
 
-            val nodeSize = if (isAirplane || isMovable || isResearchable) 26.dp else 19.dp
+            val nodeSize = if (isAirplane || isMovable || isResearchable) 28.dp else 20.dp
             val xOffset = maxWidthDp * node.colNormalized - (nodeSize / 2)
             val yOffset = maxHeightDp * node.rowNormalized - (nodeSize / 2)
 
@@ -136,12 +212,12 @@ fun MountainBoardView(
                             isAirplane -> BrassGold
                             isMovable -> GlacialCyan
                             isResearchable -> ArcanePurple
-                            hasTile -> zoneColor.copy(alpha = 0.85f)
+                            hasTile -> zoneColor.copy(alpha = 0.9f)
                             else -> Color(0xFF263849)
                         }
                     )
                     .border(
-                        width = if (isMovable || isAirplane || isResearchable) 2.dp else 1.dp,
+                        width = if (isMovable || isAirplane || isResearchable) 2.2.dp else 1.dp,
                         color = if (isMovable || isResearchable) Color.White else DeepArctic,
                         shape = CircleShape
                     )
@@ -152,19 +228,19 @@ fun MountainBoardView(
                         imageVector = Icons.Default.AirplanemodeActive,
                         contentDescription = "Aereo",
                         tint = DeepArctic,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(17.dp)
                     )
                     isResearchable -> Icon(
                         imageVector = Icons.Default.HelpOutline,
                         contentDescription = "Ricerca",
                         tint = Color.White,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(15.dp)
                     )
                     hasTile -> Box(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(CircleShape)
-                            .background(DeepArctic.copy(alpha = 0.7f))
+                            .background(DeepArctic.copy(alpha = 0.75f))
                     )
                 }
             }

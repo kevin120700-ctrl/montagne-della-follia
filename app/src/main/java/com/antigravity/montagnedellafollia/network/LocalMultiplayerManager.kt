@@ -142,7 +142,7 @@ class LocalMultiplayerManager(private val context: Context) {
         discoveryListener = null
     }
 
-    fun connectToHost(host: String, port: Int, playerName: String) {
+    fun connectToHost(host: String, port: Int, playerName: String, asCentralTable: Boolean = false) {
         stopAll()
         scope.launch {
             try {
@@ -151,14 +151,16 @@ class LocalMultiplayerManager(private val context: Context) {
                 clientSocket = socket
                 val writer = PrintWriter(socket.getOutputStream(), true)
                 clientWriter = writer
-                _connectionStatus.value = "Connesso a $host:$port"
+                _connectionStatus.value = if (asCentralTable) "Tavolo Centrale connesso a $host:$port" else "Connesso a $host:$port"
 
-                // Send JOIN
+                // Send JOIN or JOIN_BOARD
                 sendActionToHost(JSONObject().apply {
-                    put("action", "JOIN")
+                    put("action", if (asCentralTable) "JOIN_BOARD" else "JOIN")
                     put("playerName", playerName)
                 })
-                onAssignedPlayerName?.invoke(playerName)
+                if (!asCentralTable) {
+                    onAssignedPlayerName?.invoke(playerName)
+                }
 
                 val reader = BufferedReader(InputStreamReader(socket.getInputStream()))
                 while (!socket.isClosed) {
@@ -247,6 +249,8 @@ class LocalMultiplayerManager(private val context: Context) {
                             if (_lobbyPlayers.value.size < 5 && name !in _lobbyPlayers.value) {
                                 _lobbyPlayers.value = _lobbyPlayers.value + name
                             }
+                            broadcastLobby()
+                        } else if (obj.optString("action") == "JOIN_BOARD") {
                             broadcastLobby()
                         } else {
                             onActionReceivedFromClient?.invoke(obj)

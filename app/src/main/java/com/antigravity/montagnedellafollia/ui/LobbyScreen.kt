@@ -29,6 +29,9 @@ fun LobbyScreen(viewModel: GameViewModel) {
     var tab by remember { mutableStateOf(LobbyTab.MENU) }
     var showRules by remember { mutableStateOf(false) }
     var showUpdates by remember { mutableStateOf(false) }
+    var showDevCatalog by remember { mutableStateOf(false) }
+    var joinAsCentralTable by remember { mutableStateOf(false) }
+    val devModeEnabled by viewModel.devModeEnabled.collectAsState()
     var playerName by remember { mutableStateOf("Dyer") }
     var playerCount by remember { mutableIntStateOf(3) }
     val singleNames = remember { mutableStateListOf("Dyer", "Lake", "Douglas", "Pabodie", "Danforth") }
@@ -153,6 +156,19 @@ fun LobbyScreen(viewModel: GameViewModel) {
                             Text("Aggiorna (v${com.antigravity.montagnedellafollia.BuildConfig.VERSION_NAME})")
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = { showDevCatalog = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.BugReport, contentDescription = null, tint = ArcanePurple, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            if (devModeEnabled) "Modalità Sviluppatore (ATTIVA) • Carte & Follie"
+                            else "Modalità Sviluppatore • Vedi Tutte le Carte",
+                            color = ArcanePurple
+                        )
+                    }
                 }
 
                 LobbyTab.SINGLE_DEVICE -> {
@@ -253,8 +269,19 @@ fun LobbyScreen(viewModel: GameViewModel) {
                             onValueChange = { playerName = it },
                             label = { Text("Il tuo Nome") },
                             singleLine = true,
+                            enabled = !joinAsCentralTable,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 6.dp)
+                        ) {
+                            Checkbox(
+                                checked = joinAsCentralTable,
+                                onCheckedChange = { joinAsCentralTable = it }
+                            )
+                            Text("Connetti come Tavolo Centrale (Plancia su Tablet)", color = BrassGold, fontSize = 12.sp)
+                        }
                         Spacer(Modifier.height(10.dp))
                         Text("Stato: $connectionStatus", color = GlacialCyan, fontSize = 13.sp)
                         Spacer(Modifier.height(10.dp))
@@ -276,7 +303,7 @@ fun LobbyScreen(viewModel: GameViewModel) {
                                         .padding(vertical = 4.dp)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(DeepArctic)
-                                        .clickable { viewModel.connectToWifiHost(room.host, room.port, playerName) }
+                                        .clickable { viewModel.connectToWifiHost(room.host, room.port, playerName, joinAsCentralTable) }
                                         .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -307,7 +334,7 @@ fun LobbyScreen(viewModel: GameViewModel) {
                                 val parts = manualIp.split(":")
                                 val ip = parts.getOrNull(0)?.trim() ?: return@Button
                                 val port = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: 7777
-                                viewModel.connectToWifiHost(ip, port, playerName)
+                                viewModel.connectToWifiHost(ip, port, playerName, joinAsCentralTable)
                             }) { Text("Connetti") }
                         }
 
@@ -330,6 +357,13 @@ fun LobbyScreen(viewModel: GameViewModel) {
     }
     if (showUpdates) {
         UpdateDialog(onDismiss = { showUpdates = false })
+    }
+    if (showDevCatalog) {
+        DevCatalogDialog(
+            devModeEnabled = devModeEnabled,
+            onToggleDevMode = { viewModel.setDevMode(it) },
+            onDismiss = { showDevCatalog = false }
+        )
     }
 }
 

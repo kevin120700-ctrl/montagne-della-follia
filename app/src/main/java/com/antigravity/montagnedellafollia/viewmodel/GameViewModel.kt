@@ -42,6 +42,12 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiError = MutableStateFlow<String?>(null)
     val uiError: StateFlow<String?> = _uiError
 
+    private val _isCentralTable = MutableStateFlow(false)
+    val isCentralTable: StateFlow<Boolean> = _isCentralTable
+
+    private val _devModeEnabled = MutableStateFlow(false)
+    val devModeEnabled: StateFlow<Boolean> = _devModeEnabled
+
     private var timerJob: Job? = null
     private var researchJob: Job? = null
 
@@ -64,8 +70,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _uiError.value = null
     }
 
+    fun setDevMode(enabled: Boolean) {
+        _devModeEnabled.value = enabled
+    }
+
     fun startSingleDeviceGame(playerNames: List<String>) {
         multiplayer.stopAll()
+        _isCentralTable.value = false
         _playMode.value = PlayMode.SINGLE_DEVICE
         val state = GameEngine.createGame(playerNames)
         _gameState.value = state
@@ -74,6 +85,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun hostWifiGame(hostName: String) {
+        _isCentralTable.value = false
         _playMode.value = PlayMode.WIFI_HOST
         _localPlayerName.value = hostName
         multiplayer.startHost(hostName)
@@ -96,10 +108,16 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         multiplayer.startDiscovery()
     }
 
-    fun connectToWifiHost(host: String, port: Int, playerName: String) {
+    fun connectToWifiHost(host: String, port: Int, playerName: String, asCentralTable: Boolean = false) {
+        _isCentralTable.value = asCentralTable
         _playMode.value = PlayMode.WIFI_CLIENT
         _localPlayerName.value = playerName
-        multiplayer.connectToHost(host, port, playerName)
+        multiplayer.connectToHost(host, port, playerName, asCentralTable)
+    }
+
+    fun devGiveMadness(targetPlayerId: String) {
+        val current = _gameState.value ?: return
+        updateHostState(GameEngine.giveMadnessToPlayer(current, targetPlayerId))
     }
 
     fun switchViewingPlayer(playerId: String) {

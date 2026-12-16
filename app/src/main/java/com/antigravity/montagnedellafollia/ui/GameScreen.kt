@@ -30,7 +30,9 @@ fun GameScreen(viewModel: GameViewModel, state: GameState) {
     val viewingPlayerId by viewModel.viewingPlayerId.collectAsState()
     val playMode by viewModel.playMode.collectAsState()
     val uiError by viewModel.uiError.collectAsState()
+    val devModeEnabled by viewModel.devModeEnabled.collectAsState()
     var showRules by remember { mutableStateOf(false) }
+    var showDevCatalog by remember { mutableStateOf(false) }
 
     val currentPlayer = state.players.find { it.id == viewingPlayerId } ?: state.players.firstOrNull()
     val isLeader = currentPlayer?.id == state.currentLeader?.id
@@ -168,10 +170,54 @@ fun GameScreen(viewModel: GameViewModel, state: GameState) {
                 }
             }
         }
+
+        if (devModeEnabled) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = ArcanePurple.copy(alpha = 0.2f)),
+                modifier = Modifier.fillMaxWidth().border(1.dp, ArcanePurple, RoundedCornerShape(10.dp))
+            ) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("DEBUG SVILUPPATORE", color = ArcanePurple, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        TextButton(onClick = { showDevCatalog = true }) {
+                            Text("Catalogo Carte", color = GlacialCyan, fontSize = 11.sp)
+                        }
+                    }
+                    state.players.forEach { p ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "${p.name}: ${p.madness?.let { "Liv.${it.level} ${it.title}" } ?: "Lucido"}",
+                                color = TextIce,
+                                fontSize = 11.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(onClick = { viewModel.devGiveMadness(p.id) }) {
+                                Text("+Follia", color = BrassGold, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     if (showRules) {
         RulesDialog(onDismiss = { showRules = false })
+    }
+    if (showDevCatalog) {
+        DevCatalogDialog(
+            devModeEnabled = devModeEnabled,
+            onToggleDevMode = { viewModel.setDevMode(it) },
+            onDismiss = { showDevCatalog = false }
+        )
     }
 }
 
