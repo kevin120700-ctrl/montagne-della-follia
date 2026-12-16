@@ -411,7 +411,7 @@ fun HoldToRevealMadnessCard(
         return
     }
 
-    var revealed by remember { mutableStateOf(false) }
+    var revealed by remember(madness.id) { mutableStateOf(true) }
     val lvColor = when (madness.level) {
         1 -> PickaxeYellow
         2 -> Color(0xFFFF7043)
@@ -429,15 +429,7 @@ fun HoldToRevealMadnessCard(
             .clip(RoundedCornerShape(10.dp))
             .background(if (blockedThisTurn) SlateIce else lvColor.copy(alpha = 0.18f))
             .border(1.dp, if (blockedThisTurn) TextMuted else lvColor, RoundedCornerShape(10.dp))
-            .pointerInput(madness.id) {
-                detectTapGestures(
-                    onPress = {
-                        revealed = true
-                        tryAwaitRelease()
-                        revealed = false
-                    }
-                )
-            }
+            .clickable { revealed = !revealed }
             .padding(10.dp)
     ) {
         Row(
@@ -461,21 +453,62 @@ fun HoldToRevealMadnessCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = if (blockedThisTurn) "FOLLIA LIV. ${madness.level} (BLOCCATA)" else "FOLLIA SEGRETA • LIV. ${madness.level}",
+                        text = if (blockedThisTurn) "FOLLIA LIV. ${madness.level} (BLOCCATA)" else "LA TUA FOLLIA • LIV. ${madness.level}",
                         color = if (blockedThisTurn) TextMuted else lvColor,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp
                     )
-                    Icon(Icons.Default.Visibility, contentDescription = null, tint = lvColor, modifier = Modifier.size(16.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = if (revealed) "Tocca per nascondere" else "Tocca per mostrare",
+                            color = TextMuted,
+                            fontSize = 10.sp
+                        )
+                        Icon(
+                            imageVector = if (revealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            contentDescription = null,
+                            tint = lvColor,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
                 Spacer(Modifier.height(4.dp))
                 if (revealed) {
                     Text(madness.title, color = TextIce, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(madness.instruction, color = Parchment, fontSize = 13.sp, lineHeight = 17.sp)
                 } else {
-                    Text("Tieni premuto qui per leggere la tua follia senza farla vedere agli altri.", color = TextMuted, fontSize = 12.sp)
+                    Text("Follia nascosta (tocca qui per rileggerla).", color = TextMuted, fontSize = 12.sp)
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun GuideActionBanner(
+    title: String,
+    instruction: String,
+    isYourTurn: Boolean
+) {
+    val accent = if (isYourTurn) BrassGold else GlacialCyan
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(accent.copy(alpha = 0.14f), RoundedCornerShape(10.dp))
+            .border(1.dp, accent.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = if (isYourTurn) Icons.Default.DirectionsRun else Icons.Default.Info,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(20.dp)
+        )
+        Column {
+            Text(title, color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
+            Text(instruction, color = TextIce, fontSize = 12.5.sp, lineHeight = 16.sp)
         }
     }
 }

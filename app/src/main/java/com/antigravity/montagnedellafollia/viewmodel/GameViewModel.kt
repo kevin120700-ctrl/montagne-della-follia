@@ -64,6 +64,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         multiplayer.onActionReceivedFromClient = { actionJson ->
             handleRemoteAction(actionJson)
         }
+        multiplayer.currentGameStateProvider = { _gameState.value }
+        multiplayer.currentGameStateJsonProvider = { _gameState.value?.let { GameStateSerializer.toJson(it) } }
     }
 
     fun clearError() {

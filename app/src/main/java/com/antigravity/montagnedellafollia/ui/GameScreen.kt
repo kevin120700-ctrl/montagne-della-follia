@@ -87,6 +87,37 @@ fun GameScreen(viewModel: GameViewModel, state: GameState) {
             }
         )
 
+        // Guided "What to do now" banner
+        val (guideTitle, guideDesc, actionMine) = when (state.phase) {
+            GamePhase.MOVEMENT -> if (isLeader) {
+                Triple("COSA DEVI FARE ORA (Sei il Leader)", "Tocca una casella azzurra sulla plancia per spostare l'aereo (opzionale: puoi bloccare una Follia).", true)
+            } else {
+                Triple("IN ATTESA DEL LEADER", "${state.currentLeader?.name ?: "Il Leader"} sta scegliendo dove spostare l'aereo sulla plancia.", false)
+            }
+            GamePhase.ENCOUNTER -> if (state.silenceBrokenBySled) {
+                Triple("SILENZIO ASSOLUTO!", "Qualcuno ha posato una carta: non si può più parlare! Tocca le carte in mano da aggiungere alla slitta.", true)
+            } else {
+                Triple("COSA DEVI FARE ORA (30s di discussione)", "Parla con gli altri (recitando la tua eventuale Follia!) e accordatevi. Appena qualcuno tocca una carta, scatta il silenzio!", true)
+            }
+            GamePhase.RESOLUTION -> if (isLeader) {
+                Triple("COSA DEVI FARE ORA (Sei il Leader)", "Risolvi prima l'eventuale Ricompensa (Successo) e poi gli eventuali Fallimenti (Follia o Dado Penalità).", true)
+            } else {
+                Triple("RISOLUZIONE IN CORSO", "${state.currentLeader?.name ?: "Il Leader"} sta controllando le carte sulla slitta e applicando i risultati.", false)
+            }
+            GamePhase.DRAW_CARDS -> if (isLeader) {
+                Triple("COSA DEVI FARE ORA (Sei il Leader)", "Distribuisci le carte dal mazzo per riportare tutti al limite di mano e prosegui.", true)
+            } else {
+                Triple("PESCA CARTE", "Il Leader sta distribuendo le nuove carte Materiale ai giocatori.", false)
+            }
+            GamePhase.REST -> if (isLeader) {
+                Triple("COSA DEVI FARE ORA (Sei il Leader)", "Scegli se passare al turno successivo o Riposare (rimetti 1 Gettone Leader nella scatola, recuperi gli scarti e rimescoli il mazzo).", true)
+            } else {
+                Triple("FASE RIPOSO", "Il Leader sta decidendo se riposare o passare la slitta al prossimo giocatore.", false)
+            }
+            else -> Triple("FINE SPEDIZIONE", "Controlla il risultato finale della spedizione.", false)
+        }
+        GuideActionBanner(title = guideTitle, instruction = guideDesc, isYourTurn = actionMine)
+
         // Phase panel
         when (state.phase) {
             GamePhase.MOVEMENT -> MovementPhasePanel(state, isLeader, viewModel)

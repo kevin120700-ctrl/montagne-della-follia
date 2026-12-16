@@ -49,12 +49,33 @@ class LocalMultiplayerManager(private val context: Context) {
     private val _hostAddressText = MutableStateFlow<String?>(null)
     val hostAddressText: StateFlow<String?> = _hostAddressText
 
+    private val _webUrlText = MutableStateFlow<String?>(null)
+    val webUrlText: StateFlow<String?> = _webUrlText
+
     private val _connectionStatus = MutableStateFlow<String>("Disconnesso")
     val connectionStatus: StateFlow<String> = _connectionStatus
 
     var onActionReceivedFromClient: ((JSONObject) -> Unit)? = null
     var onStateReceivedFromHost: ((String) -> Unit)? = null
     var onAssignedPlayerName: ((String) -> Unit)? = null
+    var currentGameStateProvider: (() -> com.antigravity.montagnedellafollia.model.GameState?)? = null
+    var currentGameStateJsonProvider: (() -> String?)? = null
+
+    private var webServer: WebTableServer? = null
+
+    fun addLobbyPlayer(requestedName: String): String {
+        val current = _lobbyPlayers.value
+        if (current.size >= 5) return requestedName
+        var uniqueName = requestedName
+        var suffix = 2
+        while (current.contains(uniqueName)) {
+            uniqueName = "$requestedName $suffix"
+            suffix++
+        }
+        _lobbyPlayers.value = current + uniqueName
+        broadcastLobby()
+        return uniqueName
+    }
 
     fun startHost(hostPlayerName: String) {
         stopAll()
@@ -67,6 +88,18 @@ class LocalMultiplayerManager(private val context: Context) {
                 _hostAddressText.value = "$ip:${server.localPort}"
                 _connectionStatus.value = "Host attivo su $ip:${server.localPort}"
                 registerNsdService("Montagne-${hostPlayerName.take(8)}", server.localPort)
+
+                val web = WebTableServer(
+                    context = context,
+                    getLobbyPlayers = { _lobbyPlayers.value },
+                    onJoinPlayer = { name -> addLobbyPlayer(name) },
+                    getCurrentState = { currentGameStateProvider?.invoke() },
+                    getCurrentStateJson = { currentGameStateJsonProvider?.invoke() },
+                    onAction = { obj -> onActionReceivedFromClient?.invoke(obj) }
+                )
+                val webPort = web.start()
+                webServer = web
+                _webUrlText.value = "http://$ip:$webPort"
 
                 while (!server.isClosed) {
                     val socket = server.accept()
@@ -203,6 +236,9 @@ class LocalMultiplayerManager(private val context: Context) {
         try { clientSocket?.close() } catch (_: Exception) {}
         clientSocket = null
         clientWriter = null
+        webServer?.stop()
+        webServer = null
+        _webUrlText.value = null
         _hostAddressText.value = null
         _connectionStatus.value = "Disconnesso"
     }

@@ -1,5 +1,6 @@
 package com.antigravity.montagnedellafollia.ui
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +28,8 @@ import androidx.compose.ui.unit.sp
 import com.antigravity.montagnedellafollia.R
 import com.antigravity.montagnedellafollia.ui.theme.*
 import com.antigravity.montagnedellafollia.viewmodel.GameViewModel
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 
 private enum class LobbyTab { MENU, SINGLE_DEVICE, HOST_WIFI, JOIN_WIFI }
 
@@ -42,6 +47,7 @@ fun LobbyScreen(viewModel: GameViewModel) {
     var manualIp by remember { mutableStateOf("192.168.43.1:7777") }
 
     val hostAddress by viewModel.multiplayer.hostAddressText.collectAsState()
+    val webUrl by viewModel.multiplayer.webUrlText.collectAsState()
     val lobbyPlayers by viewModel.multiplayer.lobbyPlayers.collectAsState()
     val discoveredRooms by viewModel.multiplayer.discoveredRooms.collectAsState()
     val connectionStatus by viewModel.multiplayer.connectionStatus.collectAsState()
@@ -245,16 +251,51 @@ fun LobbyScreen(viewModel: GameViewModel) {
                 LobbyTab.HOST_WIFI -> {
                     SectionCard(title = "Stanza Wi-Fi (Host)") {
                         Text(
-                            text = "Indirizzo Stanza: ${hostAddress ?: "Avvio in corso..."}",
+                            text = "App: ${hostAddress ?: "Avvio in corso..."}",
                             color = GlacialCyan,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
+                            fontSize = 14.sp
                         )
+                        if (webUrl != null) {
+                            Spacer(Modifier.height(8.dp))
+                            val qrBitmap = remember(webUrl) { generateQrImageBitmap(webUrl!!, 380) }
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(DeepArctic.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                                    .border(1.dp, BrassGold.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                                    .padding(10.dp)
+                            ) {
+                                Text(
+                                    "GIOCA DA BROWSER (Senza App!)",
+                                    color = BrassGold,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 12.sp
+                                )
+                                Text(
+                                    "I tuoi amici possono inquadrare il QR o aprire: $webUrl",
+                                    color = TextIce,
+                                    fontSize = 11.sp,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
+                                if (qrBitmap != null) {
+                                    Image(
+                                        bitmap = qrBitmap,
+                                        contentDescription = "QR Code Browser",
+                                        modifier = Modifier
+                                            .size(165.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                    )
+                                }
+                            }
+                        }
                         Text(
-                            text = "Collega gli altri telefoni allo stesso Wi-Fi (o al tuo Hotspot) e premi 'Unisciti'.",
+                            text = "Collega gli altri telefoni allo stesso Wi-Fi (o al tuo Hotspot) e inquadra il QR oppure usa l'app.",
                             color = TextMuted,
                             fontSize = 12.sp,
-                            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                            modifier = Modifier.padding(top = 6.dp, bottom = 10.dp)
                         )
                         Text("Giocatori connessi (${lobbyPlayers.size}/5):", color = BrassGold, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(6.dp))
@@ -438,5 +479,20 @@ private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Un
             Spacer(Modifier.height(10.dp))
             content()
         }
+    }
+}
+
+private fun generateQrImageBitmap(text: String, sizePx: Int): ImageBitmap? {
+    return try {
+        val bitMatrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, sizePx, sizePx)
+        val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.RGB_565)
+        for (x in 0 until sizePx) {
+            for (y in 0 until sizePx) {
+                bmp.setPixel(x, y, if (bitMatrix[x, y]) 0xFF07131D.toInt() else 0xFFEAF4FB.toInt())
+            }
+        }
+        bmp.asImageBitmap()
+    } catch (_: Exception) {
+        null
     }
 }
