@@ -5,7 +5,7 @@ object GameCatalog {
     val characters = listOf(
         "Dott. William Dyer" to "Geologo & Capo Spedizione",
         "Prof.ssa Lake" to "Biologa & Paleontologa",
-        "Cap. Douglas" to "Pilota Artico",
+        "Prof. Atwood" to "Meteorologo & Biologo",
         "Frank Pabodie" to "Ingegnere Meccanico",
         "Danforth" to "Studente & Cartografo"
     )
@@ -267,8 +267,8 @@ object GameCatalog {
                     id = id,
                     zone = ZoneType.COAST,
                     label = "Costa ${idx + 1}",
-                    colNormalized = 0.12f + idx * 0.152f,
-                    rowNormalized = 0.90f,
+                    colNormalized = 0.102f + idx * 0.129f,
+                    rowNormalized = 0.875f,
                     adjacentIds = adj.distinct(),
                     fallbackReq1 = Requirement(MaterialType.CRATE, 5, 7),
                     fallbackReq2 = Requirement(MaterialType.PICKAXE, 4, 6)
@@ -290,8 +290,8 @@ object GameCatalog {
                     id = id,
                     zone = ZoneType.COAST,
                     label = "Costa ${idx + 7}",
-                    colNormalized = 0.18f + idx * 0.16f,
-                    rowNormalized = 0.76f,
+                    colNormalized = 0.166f + idx * 0.129f,
+                    rowNormalized = 0.745f,
                     adjacentIds = adj.distinct(),
                     fallbackReq1 = Requirement(MaterialType.CRATE, 6, 8),
                     fallbackReq2 = Requirement(MaterialType.BOOK, 5, 7)
@@ -314,15 +314,15 @@ object GameCatalog {
                     id = id,
                     zone = ZoneType.MOUNTAIN,
                     label = "Montagna ${idx + 1}",
-                    colNormalized = 0.24f + idx * 0.173f,
-                    rowNormalized = 0.61f,
+                    colNormalized = 0.231f + idx * 0.129f,
+                    rowNormalized = 0.610f,
                     adjacentIds = adj.distinct(),
                     fallbackReq1 = Requirement(MaterialType.PICKAXE, 7, 9),
                     fallbackReq2 = Requirement(MaterialType.PISTOL, 6, 8)
                 )
             )
         }
-        // Row 2.5 (y=0.48): 3 Mountain nodes (M5..M7) -> total 7 Mountain!
+        // Row 2.5 (y=0.485): 3 Mountain nodes (M5..M7) -> total 7 Mountain!
         val mtnRow2 = listOf("M5", "M6", "M7")
         mtnRow2.forEachIndexed { idx, id ->
             val adj = mutableListOf<String>()
@@ -330,62 +330,79 @@ object GameCatalog {
             if (idx < mtnRow2.lastIndex) adj.add(mtnRow2[idx + 1])
             adj.add(mtnRow1[idx])
             adj.add(mtnRow1[idx + 1])
-            adj.add("CT${idx + 1}")
+            if (idx <= 1) adj.add("CT1")
+            if (idx >= 1) adj.add("CT2")
             nodes.add(
                 BoardNode(
                     id = id,
                     zone = ZoneType.MOUNTAIN,
                     label = "Montagna ${idx + 5}",
-                    colNormalized = 0.30f + idx * 0.20f,
-                    rowNormalized = 0.48f,
+                    colNormalized = 0.295f + idx * 0.129f,
+                    rowNormalized = 0.485f,
                     adjacentIds = adj.distinct(),
                     fallbackReq1 = Requirement(MaterialType.PICKAXE, 8, 10),
                     fallbackReq2 = Requirement(MaterialType.BOOK, 7, 9)
                 )
             )
         }
-        // Row 2 (y=0.35): 3 City nodes (CT1..CT3)
-        val cityRow = listOf("CT1", "CT2", "CT3")
-        cityRow.forEachIndexed { idx, id ->
-            val adj = mutableListOf<String>()
-            if (idx > 0) adj.add(cityRow[idx - 1])
-            if (idx < cityRow.lastIndex) adj.add(cityRow[idx + 1])
-            adj.add(mtnRow2[idx])
-            adj.add("EDGE")
-            nodes.add(
-                BoardNode(
-                    id = id,
-                    zone = ZoneType.CITY,
-                    label = "Città ${idx + 1}",
-                    colNormalized = 0.30f + idx * 0.20f,
-                    rowNormalized = 0.35f,
-                    adjacentIds = adj.distinct(),
-                    fallbackReq1 = Requirement(MaterialType.BOOK, 9, 11),
-                    fallbackReq2 = Requirement(MaterialType.PISTOL, 8, 10)
-                )
+        // Row 2 (y=0.365 & 0.245): 3 City nodes (CT1..CT3 matching official pyramid)
+        nodes.add(
+            BoardNode(
+                id = "CT1",
+                zone = ZoneType.CITY,
+                label = "Città 1",
+                colNormalized = 0.360f,
+                rowNormalized = 0.365f,
+                adjacentIds = listOf("M5", "M6", "CT2", "CT3"),
+                fallbackReq1 = Requirement(MaterialType.BOOK, 9, 11),
+                fallbackReq2 = Requirement(MaterialType.PISTOL, 8, 10)
             )
-        }
-        // Edge of Madness (y=0.23): 1 node
+        )
+        nodes.add(
+            BoardNode(
+                id = "CT2",
+                zone = ZoneType.CITY,
+                label = "Città 2",
+                colNormalized = 0.489f,
+                rowNormalized = 0.365f,
+                adjacentIds = listOf("M6", "M7", "CT1", "CT3"),
+                fallbackReq1 = Requirement(MaterialType.PISTOL, 9, 11),
+                fallbackReq2 = Requirement(MaterialType.PICKAXE, 8, 10)
+            )
+        )
+        nodes.add(
+            BoardNode(
+                id = "CT3",
+                zone = ZoneType.CITY,
+                label = "Città 3",
+                colNormalized = 0.424f,
+                rowNormalized = 0.245f,
+                adjacentIds = listOf("CT1", "CT2", "EDGE"),
+                fallbackReq1 = Requirement(MaterialType.BOOK, 10, 12),
+                fallbackReq2 = Requirement(MaterialType.CRATE, 9, 11)
+            )
+        )
+        // Edge of Madness (y=0.125): 1 node
         nodes.add(
             BoardNode(
                 id = "EDGE",
                 zone = ZoneType.EDGE_OF_MADNESS,
                 label = "Limite Pazzia",
-                colNormalized = 0.50f,
-                rowNormalized = 0.23f,
-                adjacentIds = listOf("CT1", "CT2", "CT3", "ESC1"),
+                colNormalized = 0.424f,
+                rowNormalized = 0.125f,
+                adjacentIds = listOf("CT3", "ESC1"),
                 fallbackReq1 = Requirement(MaterialType.BOOK, 10, 12),
                 fallbackReq2 = Requirement(MaterialType.PISTOL, 10, 10)
             )
         )
-        // Escape (y=0.10): 3 sequential nodes (ESC1 -> ESC2 -> ESC3)
+        // Escape: 3 sequential nodes (ESC1 -> ESC2 -> ESC3)
         nodes.add(
             BoardNode(
                 id = "ESC1",
                 zone = ZoneType.ESCAPE,
                 label = "Fuga 1",
-                colNormalized = 0.28f,
-                rowNormalized = 0.10f,
+                colNormalized = 0.590f,
+                rowNormalized = 0.188f,
                 adjacentIds = listOf("ESC2"),
                 fallbackReq1 = Requirement(MaterialType.CRATE, 9, 11),
                 fallbackReq2 = Requirement(MaterialType.PISTOL, 9, 11)
@@ -396,8 +413,8 @@ object GameCatalog {
                 id = "ESC2",
                 zone = ZoneType.ESCAPE,
                 label = "Fuga 2",
-                colNormalized = 0.50f,
-                rowNormalized = 0.10f,
+                colNormalized = 0.740f,
+                rowNormalized = 0.215f,
                 adjacentIds = listOf("ESC3"),
                 fallbackReq1 = Requirement(MaterialType.PICKAXE, 10, 12),
                 fallbackReq2 = Requirement(MaterialType.BOOK, 9, 11)
@@ -408,8 +425,8 @@ object GameCatalog {
                 id = "ESC3",
                 zone = ZoneType.ESCAPE,
                 label = "Fuga 3",
-                colNormalized = 0.72f,
-                rowNormalized = 0.10f,
+                colNormalized = 0.890f,
+                rowNormalized = 0.228f,
                 adjacentIds = emptyList(),
                 fallbackReq1 = Requirement(MaterialType.PISTOL, 10, 12),
                 fallbackReq2 = Requirement(MaterialType.CRATE, 10, 12)

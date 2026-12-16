@@ -1,6 +1,8 @@
 package com.antigravity.montagnedellafollia.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,15 +18,79 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.antigravity.montagnedellafollia.R
 import com.antigravity.montagnedellafollia.model.*
 import com.antigravity.montagnedellafollia.ui.theme.*
+
+@DrawableRes
+fun characterDrawable(characterName: String): Int = when {
+    characterName.contains("Dyer", ignoreCase = true) -> R.drawable.char_dyer
+    characterName.contains("Lake", ignoreCase = true) -> R.drawable.char_lake
+    characterName.contains("Pabodie", ignoreCase = true) -> R.drawable.char_pabodie
+    characterName.contains("Danforth", ignoreCase = true) -> R.drawable.char_danforth
+    else -> R.drawable.char_atwood
+}
+
+@Composable
+fun CharacterAvatar(characterName: String, size: Dp = 44.dp) {
+    Image(
+        painter = painterResource(id = characterDrawable(characterName)),
+        contentDescription = characterName,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .border(1.5.dp, BrassGold, CircleShape)
+    )
+}
+
+@Composable
+fun LeadershipTokenIcon(active: Boolean, inBox: Boolean, size: Dp = 26.dp) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .border(
+                width = 1.dp,
+                color = when {
+                    active -> Color.White
+                    inBox -> CrimsonBlood
+                    else -> TextMuted
+                },
+                shape = CircleShape
+            )
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.token_leader),
+            contentDescription = "Gettone Leader",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(if (active) 1f else if (inBox) 0.25f else 0.45f)
+        )
+        if (inBox) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Nella scatola",
+                tint = CrimsonBlood,
+                modifier = Modifier.size(size * 0.65f)
+            )
+        }
+    }
+}
 
 fun MaterialType?.color(): Color = when (this) {
     MaterialType.CRATE -> CrateRed
@@ -208,16 +274,45 @@ fun EquipmentCardView(
         card.isArcane -> ArcanePurple
         else -> card.type.color()
     }
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (enabled) Parchment else Parchment.copy(alpha = 0.5f)
-        ),
+    val artRes = when {
+        card.isInjury -> R.drawable.card_injury
+        card.type == MaterialType.CRATE -> R.drawable.card_suit_crate
+        card.type == MaterialType.PICKAXE -> R.drawable.card_suit_pickaxe
+        card.type == MaterialType.PISTOL -> R.drawable.card_suit_pistol
+        card.type == MaterialType.BOOK -> R.drawable.card_suit_book
+        else -> R.drawable.card_back_equipment
+    }
+
+    Box(
         modifier = Modifier
-            .width(84.dp)
-            .height(114.dp)
+            .width(90.dp)
+            .height(126.dp)
+            .clip(RoundedCornerShape(10.dp))
             .border(2.dp, borderColor, RoundedCornerShape(10.dp))
             .clickable(enabled = enabled, onClick = onClick)
     ) {
+        Image(
+            painter = painterResource(id = artRes),
+            contentDescription = card.name,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(if (enabled) 1f else 0.45f)
+        )
+        // Top & bottom gradient scrims for crisp readability of value and Italian name
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            DeepArctic.copy(alpha = 0.85f),
+                            DeepArctic.copy(alpha = 0.25f),
+                            DeepArctic.copy(alpha = 0.88f)
+                        )
+                    )
+                )
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -231,32 +326,42 @@ fun EquipmentCardView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 MaterialIcon(card.type, card.isArcane, card.isInjury, size = 18)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .background(DeepArctic.copy(alpha = 0.8f), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 6.dp, vertical = 1.dp)
+                ) {
+                    Text(
+                        text = if (card.isInjury) "0" else "${card.value}",
+                        color = if (card.isArcane) ArcanePurple else Color.White,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 17.sp
+                    )
+                }
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = if (card.isInjury) "0" else "${card.value}",
+                    text = card.name,
+                    color = TextIce,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 9.5.sp,
+                    lineHeight = 11.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = when {
+                        card.isInjury -> "FERITA"
+                        card.isArcane -> "ARCANO"
+                        else -> card.type?.shortName?.uppercase() ?: ""
+                    },
                     color = borderColor,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 18.sp
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 9.sp
                 )
             }
-            Text(
-                text = card.name,
-                color = DeepArctic,
-                fontWeight = FontWeight.Bold,
-                fontSize = 10.sp,
-                lineHeight = 12.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 3
-            )
-            Text(
-                text = when {
-                    card.isInjury -> "FERITA"
-                    card.isArcane -> "ARCANO"
-                    else -> card.type?.shortName?.uppercase() ?: ""
-                },
-                color = borderColor,
-                fontWeight = FontWeight.Bold,
-                fontSize = 9.sp
-            )
         }
     }
 }
@@ -284,6 +389,11 @@ fun HoldToRevealMadnessCard(
         2 -> Color(0xFFFF7043)
         else -> CrimsonBlood
     }
+    val madnessBackRes = when (madness.level) {
+        1 -> R.drawable.card_back_madness_1
+        2 -> R.drawable.card_back_madness_2
+        else -> R.drawable.card_back_madness_3
+    }
 
     Box(
         modifier = Modifier
@@ -300,28 +410,43 @@ fun HoldToRevealMadnessCard(
                     }
                 )
             }
-            .padding(12.dp)
+            .padding(10.dp)
     ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = if (blockedThisTurn) "FOLLIA LIV. ${madness.level} (BLOCCATA QUESTO TURNO)" else "FOLLIA SEGRETA • LIV. ${madness.level}",
-                    color = if (blockedThisTurn) TextMuted else lvColor,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp
-                )
-                Icon(Icons.Default.Visibility, contentDescription = null, tint = lvColor, modifier = Modifier.size(16.dp))
-            }
-            Spacer(Modifier.height(4.dp))
-            if (revealed) {
-                Text(madness.title, color = TextIce, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text(madness.instruction, color = Parchment, fontSize = 13.sp, lineHeight = 17.sp)
-            } else {
-                Text("Tieni premuto qui per leggere la tua follia senza farla vedere agli altri.", color = TextMuted, fontSize = 12.sp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Image(
+                painter = painterResource(id = madnessBackRes),
+                contentDescription = "Follia Livello ${madness.level}",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .border(1.dp, lvColor.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = if (blockedThisTurn) "FOLLIA LIV. ${madness.level} (BLOCCATA)" else "FOLLIA SEGRETA • LIV. ${madness.level}",
+                        color = if (blockedThisTurn) TextMuted else lvColor,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
+                    Icon(Icons.Default.Visibility, contentDescription = null, tint = lvColor, modifier = Modifier.size(16.dp))
+                }
+                Spacer(Modifier.height(4.dp))
+                if (revealed) {
+                    Text(madness.title, color = TextIce, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(madness.instruction, color = Parchment, fontSize = 13.sp, lineHeight = 17.sp)
+                } else {
+                    Text("Tieni premuto qui per leggere la tua follia senza farla vedere agli altri.", color = TextMuted, fontSize = 12.sp)
+                }
             }
         }
     }

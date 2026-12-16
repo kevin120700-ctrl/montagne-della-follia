@@ -107,9 +107,10 @@ fun GameScreen(viewModel: GameViewModel, state: GameState) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        CharacterAvatar(characterName = currentPlayer.characterName, size = 46.dp)
                         Column {
                             Text(
                                 text = "${currentPlayer.name} (${currentPlayer.characterName})",

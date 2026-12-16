@@ -1,5 +1,6 @@
 package com.antigravity.montagnedellafollia.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,10 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.antigravity.montagnedellafollia.R
 import com.antigravity.montagnedellafollia.ui.theme.*
 import com.antigravity.montagnedellafollia.viewmodel.GameViewModel
 
@@ -59,29 +63,54 @@ fun LobbyScreen(viewModel: GameViewModel) {
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(Modifier.height(24.dp))
-            Icon(
-                imageVector = Icons.Default.Terrain,
-                contentDescription = null,
-                tint = GlacialCyan,
-                modifier = Modifier.size(56.dp)
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "LE MONTAGNE\nDELLA FOLLIA",
-                color = TextIce,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 2.sp,
-                textAlign = TextAlign.Center,
-                lineHeight = 32.sp
-            )
-            Text(
-                text = "Tavolo Digitale Cooperativo • 3–5 Giocatori",
-                color = BrassGold,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
-            )
+            Spacer(Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(148.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(1.5.dp, BrassGold.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.bg_cover),
+                    contentDescription = "Le Montagne della Follia",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    DeepArctic.copy(alpha = 0.15f),
+                                    DeepArctic.copy(alpha = 0.85f)
+                                )
+                            )
+                        )
+                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "LE MONTAGNE DELLA FOLLIA",
+                        color = TextIce,
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.5.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Tavolo Digitale Cooperativo • 3–5 Giocatori",
+                        color = BrassGold,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
 
             if (uiError != null) {
                 Card(
