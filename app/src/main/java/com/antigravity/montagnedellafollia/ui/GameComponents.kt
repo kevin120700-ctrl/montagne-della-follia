@@ -276,10 +276,38 @@ fun EquipmentCardView(
     }
     val artRes = when {
         card.isInjury -> R.drawable.card_injury
-        card.type == MaterialType.CRATE -> R.drawable.card_suit_crate
-        card.type == MaterialType.PICKAXE -> R.drawable.card_suit_pickaxe
-        card.type == MaterialType.PISTOL -> R.drawable.card_suit_pistol
-        card.type == MaterialType.BOOK -> R.drawable.card_suit_book
+        card.type == MaterialType.CRATE -> when (card.value) {
+            2 -> R.drawable.eq_crate_2
+            3 -> R.drawable.eq_crate_3
+            4 -> R.drawable.eq_crate_4
+            5 -> R.drawable.eq_crate_5
+            6 -> R.drawable.eq_crate_6
+            else -> R.drawable.eq_crate_10
+        }
+        card.type == MaterialType.PICKAXE -> when (card.value) {
+            2 -> R.drawable.eq_pickaxe_2
+            3 -> R.drawable.eq_pickaxe_3
+            4 -> R.drawable.eq_pickaxe_4
+            5 -> R.drawable.eq_pickaxe_5
+            6 -> R.drawable.eq_pickaxe_6
+            else -> R.drawable.eq_pickaxe_10
+        }
+        card.type == MaterialType.PISTOL -> when (card.value) {
+            2 -> R.drawable.eq_pistol_2
+            3 -> R.drawable.eq_pistol_3
+            4 -> R.drawable.eq_pistol_4
+            5 -> R.drawable.eq_pistol_5
+            6 -> R.drawable.eq_pistol_6
+            else -> R.drawable.eq_pistol_10
+        }
+        card.type == MaterialType.BOOK -> when (card.value) {
+            2 -> R.drawable.eq_book_2
+            3 -> R.drawable.eq_book_3
+            4 -> R.drawable.eq_book_4
+            5 -> R.drawable.eq_book_5
+            6 -> R.drawable.eq_book_6
+            else -> R.drawable.eq_book_10
+        }
         else -> R.drawable.card_back_equipment
     }
 
